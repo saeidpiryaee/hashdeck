@@ -121,6 +121,8 @@ curl -fsSL https://raw.githubusercontent.com/saeidpiryaee/hashdeck/main/install-
 
 The installer downloads the latest release, puts **HashDeck.app** in your personal `Applications` folder, removes the download quarantine flag, and opens the app. You can close Terminal afterwards; HashDeck keeps running.
 
+Later, open it from `~/Applications/HashDeck/HashDeck.app` (Finder → **Go** → **Home** → **Applications**).
+
 ### Option B — download by hand
 
 1. Download **[HashDeck-macos.zip](https://github.com/saeidpiryaee/hashdeck/releases/latest/download/HashDeck-macos.zip)**.
@@ -174,6 +176,8 @@ cd ~/Applications/HashDeck
 ```
 
 The first launch opens <http://127.0.0.1:8787>.
+
+You can also double-click **`HashDeck.desktop`** in that folder; if your desktop asks, choose **Allow launching** or mark it as trusted.
 
 To add the application-menu entry later:
 
