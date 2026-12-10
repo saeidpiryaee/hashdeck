@@ -6,7 +6,7 @@
 
 **Scan, monitor and bulk-configure Antminer, Whatsminer, AvalonMiner and Innosilicon rigs from one local browser dashboard.**
 
-HashDeck is a free, open-source **ASIC miner management tool** for home miners and small-to-medium mining farms. It scans your LAN, detects **Antminer**, **Whatsminer**, **AvalonMiner** and **Innosilicon** rigs, shows live hashboard temperatures, fans, power and hashrate, and pushes the same pool URL and a unique worker name to every selected miner.
+HashDeck is a free, open-source **ASIC miner management tool** for home miners and small-to-medium ASIC mining farms. It scans your LAN, detects **Antminer**, **Whatsminer**, **AvalonMiner** and **Innosilicon** rigs, shows live hashboard temperatures, fans, power and hashrate, and pushes the same pool URL and a unique worker name to every selected miner.
 
 <p align="center">
   <img src="docs/screenshot.jpg" alt="HashDeck ASIC miner fleet dashboard showing Antminer, Whatsminer, AvalonMiner and Innosilicon miners with live hashboard temperatures and pool configuration cards" width="560">
