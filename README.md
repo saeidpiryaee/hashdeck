@@ -1,15 +1,15 @@
-# HashDeck
+# HashDeck — ASIC Miner Fleet Manager
 
 [![Build](https://github.com/saeidpiryaee/hashdeck/actions/workflows/build.yml/badge.svg)](https://github.com/saeidpiryaee/hashdeck/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/saeidpiryaee/hashdeck)](https://github.com/saeidpiryaee/hashdeck/releases/latest)
 [![License](https://img.shields.io/github/license/saeidpiryaee/hashdeck)](LICENSE)
 
-**Find every miner on your LAN, watch its hash boards, and change pool settings on the whole fleet at once — from one friendly local web app.**
+**Scan, monitor and bulk-configure Antminer, Whatsminer, AvalonMiner and Innosilicon rigs from one local browser dashboard.**
 
-HashDeck scans your subnet, detects **Antminer**, **Whatsminer**, **AvalonMiner** and **Innosilicon** rigs, shows live hashboard temperatures, fans, power and hashrate, and pushes the same pool URL and a unique worker name to every selected miner.
+HashDeck is a free, open-source **ASIC miner management tool** for home miners and small-to-medium mining farms. It scans your LAN, detects **Antminer**, **Whatsminer**, **AvalonMiner** and **Innosilicon** rigs, shows live hashboard temperatures, fans, power and hashrate, and pushes the same pool URL and a unique worker name to every selected miner.
 
 <p align="center">
-  <img src="docs/screenshot.jpg" alt="HashDeck dashboard showing discovered miners, live health and vendor configuration cards" width="560">
+  <img src="docs/screenshot.jpg" alt="HashDeck ASIC miner fleet dashboard showing Antminer, Whatsminer, AvalonMiner and Innosilicon miners with live hashboard temperatures and pool configuration cards" width="560">
 </p>
 
 I built HashDeck after spending too many evenings opening miner web pages one by one: copying the same pool URL, typing a different worker name, saving, waiting, and repeating twenty or thirty times. A single typo could leave a rig hashing to the wrong account for days. HashDeck turns that chore into one scan, one form and one confirmation list, then keeps the whole fleet visible so a hot board or a stopped fan does not go unnoticed.
@@ -193,7 +193,7 @@ The first `v1.1.0` Linux build was compiled with AVX2 instructions and crashed w
 
 ---
 
-## First run: scan and update the fleet
+## First run: scan and update your ASIC fleet
 
 1. **Open Credentials** (gear icon, top right).
    - **Antminer:** user `root`; password `root` or `toor`.
@@ -240,7 +240,7 @@ The first `v1.1.0` Linux build was compiled with AVX2 instructions and crashed w
 
 ---
 
-## Monitoring and alerts
+## ASIC miner monitoring and alerts
 
 HashDeck reads telemetry only; it does not change fan curves, overclocking, voltage or operation mode.
 
@@ -257,7 +257,7 @@ HashDeck reads telemetry only; it does not change fan curves, overclocking, volt
 
 ---
 
-## Supported miners
+## Supported ASIC miners
 
 | Brand | Reads | Pool writes | Write verification |
 | --- | --- | --- | --- |
@@ -269,6 +269,34 @@ HashDeck reads telemetry only; it does not change fan curves, overclocking, volt
 ### A note on AvalonMiner and Innosilicon support
 
 Antminer and Whatsminer support was developed and confirmed against real hardware on a live LAN. AvalonMiner and Innosilicon support is implemented from the vendors' documented local APIs and is covered by automated mock tests, but it has **not yet been verified on physical Avalon or Innosilicon units**. The code reads before it writes, verifies after it writes, and never reports a change that the miner did not confirm. If a firmware variant behaves differently, open an issue with the model, firmware version and the error shown in HashDeck.
+
+---
+
+## Common questions
+
+### How do I change the pool URL on many ASIC miners at once?
+
+Select the miners, enter the pool URL and worker base in the vendor card, and confirm. HashDeck writes all three pool slots on each miner, gives every rig a unique worker name, and verifies the saved values after writing.
+
+### Can HashDeck monitor hashboard temperatures and fan speeds?
+
+Yes. With **Live · 30s** turned on, it refreshes the fleet every 30 seconds and shows per-board chip temperatures, fan RPM, power, uptime and alerts for hot boards, stopped fans or dead hashboards.
+
+### Which ASIC miner brands are supported?
+
+**Antminer**, **Whatsminer**, **AvalonMiner** and **Innosilicon**. Antminer and Whatsminer are confirmed on real hardware; AvalonMiner and Innosilicon are implemented from their documented local APIs and covered by mock tests.
+
+### Does HashDeck need internet access, a cloud account or a subscription?
+
+No. It runs entirely on your computer and talks directly to miners on your local network. There is no account, no cloud service, no telemetry and no subscription. HashDeck is free and open source under the MIT license.
+
+### Does it run on Windows, macOS and Linux?
+
+Yes. Windows 10/11 and Apple Silicon macOS have packaged builds that do not need Python. Linux has a one-line installer for 64-bit Intel/AMD. Intel Macs and other systems can run it from source.
+
+### Is it safe to use on a live mining farm?
+
+HashDeck only changes pool and worker settings; it does not flash firmware or reset miners. Test on one miner first: Whatsminer applies changes immediately, Antminer applies them on its normal cycle, and AvalonMiner reboots briefly.
 
 ---
 
