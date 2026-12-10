@@ -1,5 +1,9 @@
 # HashDeck
 
+[![Build](https://github.com/saeidpiryaee/hashdeck/actions/workflows/build.yml/badge.svg)](https://github.com/saeidpiryaee/hashdeck/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/saeidpiryaee/hashdeck)](https://github.com/saeidpiryaee/hashdeck/releases/latest)
+[![License](https://img.shields.io/github/license/saeidpiryaee/hashdeck)](LICENSE)
+
 **Find every miner on your LAN, watch its hash boards, and change pool settings on the whole fleet at once — from one friendly local web app.**
 
 HashDeck is a local, browser-based control panel for mixed mining farms. It scans your subnet, detects **Antminer**, **Whatsminer**, **AvalonMiner** and **Innosilicon** rigs, shows live hashboard temperatures, fans, power and hashrate, and pushes the same pool URL and a unique worker name to every selected miner.
@@ -55,7 +59,7 @@ Antminer and Whatsminer support was developed and confirmed against real hardwar
 
 ## Download and run
 
-The easiest option is a packaged build from the repository's **Releases** page. Each build embeds Python and its dependencies, so the user does not need to install anything.
+The easiest option is a packaged build from the **[latest release](https://github.com/saeidpiryaee/hashdeck/releases/latest)**. Each build embeds Python and its dependencies, so the user does not need to install anything.
 
 ### Windows
 
