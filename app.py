@@ -31,7 +31,7 @@ from minerlib.scan import get_interfaces, probe_ip, recommended_cidr, scan_netwo
 from minerlib.whatsminer import PERMISSION_MESSAGE, WhatsminerError, WhatsminerV2, WhatsminerV3
 from minerlib.whatsminer_web import WhatsminerWeb
 
-APP_VERSION = "1.1.1"
+APP_VERSION = "1.1.2"
 
 if getattr(sys, "frozen", False):  # PyInstaller one-file build
     BASE_DIR = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))

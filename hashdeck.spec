@@ -13,6 +13,11 @@ import sys
 
 ROOT = Path(SPECPATH)
 
+if sys.platform == "win32":
+    WINDOW_ICON = str(ROOT / "static" / "icon.ico")
+else:
+    WINDOW_ICON = None
+
 a = Analysis(
     [str(ROOT / "app.py")],
     pathex=[str(ROOT)],
@@ -50,6 +55,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+    icon=WINDOW_ICON,
 )
 
 # On macOS, wrap the executable in a real .app so Finder users can
@@ -58,12 +64,12 @@ if sys.platform == "darwin":
     app = BUNDLE(
         exe,
         name="HashDeck.app",
-        icon=None,
+        icon=str(ROOT / "static" / "icon.icns"),
         bundle_identifier="com.saeidpiryaee.hashdeck",
         info_plist={
             "CFBundleDisplayName": "HashDeck",
-            "CFBundleShortVersionString": "1.1.1",
-            "CFBundleVersion": "1.1.1",
+            "CFBundleShortVersionString": "1.1.2",
+            "CFBundleVersion": "1.1.2",
             "LSMinimumSystemVersion": "11.0",
             "NSHighResolutionCapable": True,
             "NSRequiresAquaSystemAppearance": False,

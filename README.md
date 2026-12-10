@@ -470,6 +470,7 @@ minerlib/
 templates/index.html       Dashboard markup
 static/style.css           UI styling
 static/app.js              UI state, jobs, dialogs, live telemetry
+static/icon.svg            App icon (also icon.ico and icon.icns)
 tests/                     Mock miner servers and pytest suite
 hashdeck.spec              PyInstaller desktop build recipe
 .github/workflows/build.yml  Test + cross-platform release builds
@@ -481,7 +482,6 @@ Start HashDeck.command     macOS double-click launcher
 HashDeck.desktop           Linux desktop shortcut
 install-linux-shortcut.sh  Adds HashDeck to the Linux app menu and desktop
 docs/                      Screenshots and per-platform quick-start files
-static/icon.svg            App icon
 ```
 
 ### Build a desktop binary

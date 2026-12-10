@@ -78,6 +78,7 @@ if [ ! -s "$TMP_DIR/$ASSET" ]; then
 fi
 
 echo "  Unpacking ..."
+mkdir -p "$TMP_DIR/unpacked"
 ditto -x -k "$TMP_DIR/$ASSET" "$TMP_DIR/unpacked"
 
 APP_SRC="$TMP_DIR/unpacked/HashDeck/HashDeck.app"
