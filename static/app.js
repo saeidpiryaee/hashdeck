@@ -1259,6 +1259,35 @@ function resetCredentials() {
   toast("Defaults restored. Save to confirm.", "info");
 }
 
+async function quitApp() {
+  const ok = window.confirm(
+    "Quit HashDeck?\n\nThe dashboard will stop. Your miners keep hashing with their current settings."
+  );
+  if (!ok) return;
+  const btn = $("btnQuit");
+  btn.disabled = true;
+  btn.textContent = "Stopping…";
+  try {
+    await fetch("/api/quit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+  } catch (_) {
+    /* The server closes the socket while shutting down, so this is normal. */
+  }
+  document.body.innerHTML = `
+    <main class="quit-screen">
+      <div class="quit-card">
+        <p class="micro-label">HASHDECK</p>
+        <h1>Dashboard stopped</h1>
+        <p>You can close this tab. Your miners keep mining with their current pool settings.</p>
+        <p class="quit-hint">Start HashDeck again from your desktop shortcut or application menu.</p>
+      </div>
+    </main>`;
+  document.title = "HashDeck stopped";
+}
+
 /* ----------------------------------------------------------------- bindings */
 
 function bindEvents() {
@@ -1287,6 +1316,7 @@ function bindEvents() {
   });
   $("btnSaveCreds").addEventListener("click", saveCredentials);
   $("btnResetCreds").addEventListener("click", resetCredentials);
+  $("btnQuit").addEventListener("click", quitApp);
   $("btnSettingsClose").addEventListener("click", () => $("settingsDialog").close());
   $("btnSettingsCancel").addEventListener("click", () => $("settingsDialog").close());
 

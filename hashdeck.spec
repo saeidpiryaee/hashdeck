@@ -9,6 +9,7 @@ The GitHub Actions workflow runs the same command for Windows, macOS and Linux.
 """
 
 from pathlib import Path
+import sys
 
 ROOT = Path(SPECPATH)
 
@@ -50,3 +51,21 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
 )
+
+# On macOS, wrap the executable in a real .app so Finder users can
+# double-click it without a Terminal window.
+if sys.platform == "darwin":
+    app = BUNDLE(
+        exe,
+        name="HashDeck.app",
+        icon=None,
+        bundle_identifier="com.saeidpiryaee.hashdeck",
+        info_plist={
+            "CFBundleDisplayName": "HashDeck",
+            "CFBundleShortVersionString": "1.1.1",
+            "CFBundleVersion": "1.1.1",
+            "LSMinimumSystemVersion": "11.0",
+            "NSHighResolutionCapable": True,
+            "NSRequiresAquaSystemAppearance": False,
+        },
+    )

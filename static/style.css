@@ -1733,6 +1733,7 @@ tr[data-vendor="innosilicon"] .vendor-mark {
 
 .modal-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-top: 22px;
@@ -2447,4 +2448,53 @@ tr[data-vendor="innosilicon"] .vendor-mark {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ------------------------------------------------------------ quit screen */
+
+.btn-quiet.danger {
+  color: var(--red);
+  border-color: rgba(255, 107, 107, 0.35);
+}
+
+.btn-quiet.danger:hover:not(:disabled) {
+  color: #fff;
+  background: var(--red-soft);
+  border-color: var(--red);
+}
+
+.quit-screen {
+  display: grid;
+  min-height: 100vh;
+  padding: 24px;
+  place-items: center;
+}
+
+.quit-card {
+  max-width: 470px;
+  padding: 42px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel-solid);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.quit-card h1 {
+  margin: 10px 0 14px;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+
+.quit-card p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.quit-card .quit-hint {
+  margin: 0;
+  color: var(--muted-2);
+  font-size: 11.5px;
 }

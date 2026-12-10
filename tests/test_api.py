@@ -54,6 +54,23 @@ def test_index_and_health(client):
     assert client.get("/api/health").get_json()["ok"] is True
 
 
+def test_quit_requires_json(client):
+    response = client.post("/api/quit")
+    assert response.status_code == 415
+    assert response.get_json()["ok"] is False
+
+
+def test_quit_stops_the_local_server(client, monkeypatch):
+    import threading
+
+    stopped = threading.Event()
+    monkeypatch.setattr(app_module, "_stop_process", stopped.set)
+    response = client.post("/api/quit", json={})
+    assert response.status_code == 200
+    assert response.get_json()["ok"] is True
+    assert stopped.wait(2), "the shutdown timer never fired"
+
+
 def test_network_endpoint(client):
     payload = client.get("/api/network").get_json()
     assert isinstance(payload["interfaces"], list)

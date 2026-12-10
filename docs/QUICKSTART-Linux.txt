@@ -1,0 +1,35 @@
+HashDeck - Linux quick start
+============================
+
+The easiest way is the one-line installer:
+
+  curl -fsSL https://raw.githubusercontent.com/saeidpiryaee/hashdeck/main/install.sh | bash
+
+It downloads the latest release, installs it in ~/.local/share/hashdeck,
+adds a HashDeck app-menu entry and a desktop shortcut, and starts it.
+
+Manual use of this archive
+--------------------------
+The .tar.gz file is not a folder. Extract it first:
+
+  mkdir -p ~/Applications/HashDeck
+  tar -xzf HashDeck-linux.tar.gz -C ~/Applications/HashDeck
+  cd ~/Applications/HashDeck
+  ./start.sh
+
+No sudo and no Python are needed for the packaged build.
+
+To add a menu entry later:
+
+  ./install-linux-shortcut.sh
+
+To stop HashDeck
+----------------
+Open the gear icon and click "Quit HashDeck", then close the browser tab.
+Your miners keep mining with their current settings.
+
+If your desktop refuses to run the shortcut, start HashDeck once from a
+terminal with ./start.sh and allow launching file managers/scripts when
+your desktop asks.
+
+Project page: https://github.com/saeidpiryaee/hashdeck

@@ -1,0 +1,36 @@
+HashDeck - Windows quick start
+==============================
+
+HashDeck does not need Python. Everything is inside this folder.
+
+1. Double-click HashDeck.exe.
+
+2. If Windows shows a blue box saying "Windows protected your PC":
+   click "More info", then "Run anyway".
+   HashDeck is free and open source; the build is simply not code-signed.
+
+3. Your browser opens http://127.0.0.1:8787 automatically.
+   If it does not, open that address yourself in Chrome, Edge or Firefox.
+
+4. Click the gear icon (top right) to check the miner usernames/passwords.
+
+5. Type your subnet and click "Scan network".
+
+To stop HashDeck
+----------------
+Open the gear icon and click "Quit HashDeck", then close the browser tab.
+Your miners keep mining with their current settings.
+
+Make a desktop shortcut (optional)
+----------------------------------
+Right-click HashDeck.exe, choose "Show more options" > "Send to" >
+"Desktop (create shortcut)". Move the shortcut wherever you like.
+
+Important
+---------
+- Keep the whole folder together. Do not move HashDeck.exe alone.
+- Do not put it in C:\Program Files; use Documents\HashDeck or similar.
+- If your antivirus complains about a new unsigned program, allow it for
+  this folder, or build HashDeck from source. See the README.
+
+Project page: https://github.com/saeidpiryaee/hashdeck

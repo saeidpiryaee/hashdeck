@@ -6,162 +6,222 @@
 
 **Find every miner on your LAN, watch its hash boards, and change pool settings on the whole fleet at once — from one friendly local web app.**
 
-HashDeck is a local, browser-based control panel for mixed mining farms. It scans your subnet, detects **Antminer**, **Whatsminer**, **AvalonMiner** and **Innosilicon** rigs, shows live hashboard temperatures, fans, power and hashrate, and pushes the same pool URL and a unique worker name to every selected miner.
+HashDeck scans your subnet, detects **Antminer**, **Whatsminer**, **AvalonMiner** and **Innosilicon** rigs, shows live hashboard temperatures, fans, power and hashrate, and pushes the same pool URL and a unique worker name to every selected miner.
+
+<p align="center">
+  <img src="docs/screenshot.jpg" alt="HashDeck dashboard showing discovered miners, live health and vendor configuration cards" width="560">
+</p>
 
 I built HashDeck after spending too many evenings opening miner web pages one by one: copying the same pool URL, typing a different worker name, saving, waiting, and repeating twenty or thirty times. A single typo could leave a rig hashing to the wrong account for days. HashDeck turns that chore into one scan, one form and one confirmation list, then keeps the whole fleet visible so a hot board or a stopped fan does not go unnoticed.
 
-![HashDeck dashboard](docs/screenshot.jpg)
+---
 
-## Why it exists
+## What it does
 
-- **No more one-by-one configuration.** Select the miners, type the pool and worker base once, press one button. HashDeck fills all three pool slots on every rig.
-- **No more guessing which rig is which.** The inventory shows IP, vendor, model, firmware, current pool, worker and write capability.
-- **No more silent failures.** Every write is read back from the miner where the firmware allows it. A “success” that did not change the pool is reported as a failure.
-- **No more surprise hot boards.** Live telemetry shows per-board temperatures, chip temperatures, fan speeds, power, uptime and efficiency, with colour-coded alerts.
-- **No cloud, no account, no telemetry.** Credentials stay in your browser session; the server keeps them only in memory while a job runs.
+- **Scans your LAN** automatically and finds miners on ports `80`, `4028`, `4433` and `8443`.
+- **Updates all three pool slots** on many miners at once with one pool URL and unique worker names.
+- **Monitors the fleet** every 30 seconds: hashboards, chip temperatures, fans, power, uptime and efficiency.
+- **Shows clear alerts** for hot boards, stopped fans, dead boards and zero hashrate.
+- **Verifies every write**; a silent no-op is reported as a failure, not a success.
+- **Stays local**: no cloud account, no telemetry, no credentials written to disk.
 
-## Features
+---
 
-- **Automatic subnet discovery** across the ports miners actually use: `80`, `4028`, `4433` and `8443`.
-- **Four vendor families** in one inventory, with separate configuration cards so you cannot mix Antminer and Whatsminer credentials or profiles.
-- **Bulk pool and worker updates**:
-  - all 3 pool slots per miner
-  - same pool URL and password
-  - sequential, unique worker names such as `saeed.001`, `saeed.002`, …
-  - custom starting number by typing `saeed.011` or setting **Start at**
-  - templates for per-rig names: `{ip}`, `{last}`, `{octet3}`, `{model}`, `{index}`, `{vendor}`
-- **Live telemetry** every 30 seconds:
-  - total hashrate
-  - per-hashboard board and chip temperatures
-  - per-board hash rate, chip count and hardware errors when reported
-  - fan RPM
-  - power draw and J/TH efficiency
-  - uptime
-  - automatic warnings for hot boards, stopped fans, zero hashrate and dead boards
-- **Miner detail view** with boards, fans, power, pools and alerts. Click any row or its **↗** button to open that miner's own web page in a new tab.
-- **Vendor filters, search and sorting** by IP, model, hashrate or status.
-- **Confirmation before changes** with the exact IP → worker mapping and a per-miner result list afterwards.
-- **JSON export** of the current fleet snapshot for asset tracking or spreadsheets.
-- **No terminal required** in the packaged builds; double-click launchers are included for Linux, Windows and macOS.
+## Install HashDeck
 
-## Supported miners
+Pick your operating system. The packaged builds include Python and everything else, so **you do not need to install Python**.
 
-| Brand | Reads | Pool writes | Write verification |
-| --- | --- | --- | --- |
-| **Antminer** (Bitmain) | Stock HTTP Digest CGI + cgminer `4028` fallback | `POST /cgi-bin/set_miner_conf.cgi` | Re-reads the miner configuration |
-| **Whatsminer** (MicroBT) | API v2 `4028`, API v3 `4433` | Encrypted API v2/v3; LuCI web-UI fallback | Re-reads live pools; silent no-ops are failures |
-| **AvalonMiner** (Canaan) | cgminer `4028` (`summary`, `estats`, `pools`) | HTTPS `8443` REST, legacy `setpool` fallback | Verifies saved pools, then reboots |
-| **Innosilicon** | Web REST `/api/getAll`; cgminer fallback | `/api/updatePools` + `restartCgMiner` | Re-reads the pool list |
+| System | Download | Python needed? |
+| --- | --- | --- |
+| **Windows 10/11** | [`HashDeck-windows.zip`](https://github.com/saeidpiryaee/hashdeck/releases/latest/download/HashDeck-windows.zip) | No |
+| **macOS (Apple Silicon)** | [`HashDeck-macos.zip`](https://github.com/saeidpiryaee/hashdeck/releases/latest/download/HashDeck-macos.zip) | No |
+| **Linux (64-bit Intel/AMD)** | [`HashDeck-linux.tar.gz`](https://github.com/saeidpiryaee/hashdeck/releases/latest/download/HashDeck-linux.tar.gz) | No |
 
-### A note on AvalonMiner and Innosilicon support
+All downloads are also listed on the **[latest release page](https://github.com/saeidpiryaee/hashdeck/releases/latest)**.
 
-Antminer and Whatsminer support was developed and confirmed against real hardware on a live LAN. AvalonMiner and Innosilicon support is implemented from the vendors' documented local APIs and is covered by automated mock tests, but it has **not yet been verified on physical Avalon or Innosilicon units**. The code reads before it writes, verifies after it writes, and never reports a change that the miner did not confirm. If a firmware variant behaves differently, open an issue with the model, firmware version and the error shown in HashDeck.
+> HashDeck is a local web app. It starts a small server on your own computer and opens the dashboard in your browser at `http://127.0.0.1:8787`. Nothing is sent to the internet.
 
-## Download and run
+---
 
-The easiest option is a packaged build from the **[latest release](https://github.com/saeidpiryaee/hashdeck/releases/latest)**. Each build embeds Python and its dependencies, so the user does not need to install anything.
+## Windows 10 and 11
 
-### Windows
+This is the simplest path. Everything happens with the mouse; you do not need a terminal, Python, or an installer.
 
-1. Download `HashDeck-windows.zip` and unzip it anywhere.
-2. Double-click **`Start HashDeck.vbs`** for a silent launch, or **`HashDeck.exe`**.
-3. Your browser opens `http://127.0.0.1:8787` automatically.
+### 1. Download the ZIP
 
-Windows SmartScreen may warn about an unsigned build. Choose **More info → Run anyway**, or build it yourself from source.
+Click this link: **[Download HashDeck-windows.zip](https://github.com/saeidpiryaee/hashdeck/releases/latest/download/HashDeck-windows.zip)**
 
-### macOS
+If your browser asks, choose **Save File**. The file usually lands in `C:\Users\<your-name>\Downloads`.
 
-1. Download `HashDeck-macos.zip` and unzip it.
-2. Double-click **`Start HashDeck.command`** (or the `HashDeck` binary).
-3. If macOS blocks the first launch, right-click the file, choose **Open**, then confirm.
+### 2. Extract the ZIP into a normal folder
 
-### Linux
+Windows can run the app from inside a ZIP preview only in a limited way, so extract it first:
 
-1. Download `HashDeck-linux.tar.gz` and extract it.
-2. Run `./HashDeck`, or double-click **`HashDeck.desktop`** after allowing it to launch.
-3. To add HashDeck to your application menu and desktop, run `./install-linux-shortcut.sh` once.
-4. If your desktop refuses the shortcut, run `./start.sh` once from a terminal.
+1. Open **File Explorer** and go to **Downloads**.
+2. Right-click **`HashDeck-windows.zip`** and choose **Extract All…**
+3. Set the destination to a folder you will keep, for example:
+   `C:\Users\<your-name>\Documents\HashDeck`
+4. Click **Extract**.
 
-The app binds to `127.0.0.1:8787` only. It is a local management tool, not a public web service.
+Do **not** put HashDeck in `C:\Program Files`. Windows protects that folder and the app expects to live in a normal user folder.
 
-## Run from source
+### 3. Start it
 
-Requires **Python 3.10 or newer**.
+Open the new `HashDeck` folder. You should see:
 
-### Linux
+```
+HashDeck.exe
+QUICKSTART-Windows.txt
+Start HashDeck.bat
+Start HashDeck.vbs
+README.md
+```
+
+Double-click **`HashDeck.exe`**.
+
+Your browser opens the dashboard automatically. If it does not, open Chrome, Edge or Firefox and go to **<http://127.0.0.1:8787>**.
+
+### 4. If Windows shows a blue warning
+
+The first time, Windows SmartScreen may say **“Windows protected your PC”** because the free build is not code-signed.
+
+1. Click **More info**.
+2. Click **Run anyway**.
+
+HashDeck is open source; you can inspect every line or build it yourself.
+
+Some antivirus products also flag new unsigned PyInstaller executables as “unknown”. If that happens, allow the file for this folder, or use the source install below. There is no installer and no background service; it is a single local program.
+
+### 5. Make a desktop shortcut (optional)
+
+1. Right-click **`HashDeck.exe`**.
+2. Choose **Show more options → Send to → Desktop (create shortcut)**.
+3. Rename the shortcut to **HashDeck**.
+
+### 6. Stop HashDeck when you are done
+
+Click the **gear icon** in the top-right corner of the dashboard, then click **Quit HashDeck**. Your miners keep mining with their current settings.
+
+That is the whole installation. There is no setup wizard, no account, and no browser extension.
+
+---
+
+## macOS (Apple Silicon)
+
+The packaged app supports **M1, M2, M3 and M4** Macs. Intel Macs should use the [source instructions](#run-from-source).
+
+### Option A — one command (recommended)
+
+1. Open **Terminal** (press `⌘ Space`, type `Terminal`, press Return).
+2. Paste this line and press Return:
 
 ```bash
-sudo apt update
-sudo apt install -y python3 python3-venv python3-pip
-cd hashdeck
-chmod +x start.sh
+curl -fsSL https://raw.githubusercontent.com/saeidpiryaee/hashdeck/main/install-macos.sh | bash
+```
+
+The installer downloads the latest release, puts **HashDeck.app** in your personal `Applications` folder, removes the download quarantine flag, and opens the app. You can close Terminal afterwards; HashDeck keeps running.
+
+### Option B — download by hand
+
+1. Download **[HashDeck-macos.zip](https://github.com/saeidpiryaee/hashdeck/releases/latest/download/HashDeck-macos.zip)**.
+2. Double-click the ZIP to unpack it.
+3. Drag **`HashDeck.app`** into your **Applications** folder (or keep it anywhere you like).
+4. **First launch:** right-click (or Control-click) **`HashDeck.app`**, choose **Open**, then click **Open** again.
+
+macOS shows the “developer cannot be verified” message because the app is unsigned. The right-click → **Open** step is only needed once; afterwards a normal double-click works.
+
+5. Your browser opens the dashboard. If it does not, open <http://127.0.0.1:8787>.
+
+**To stop:** gear icon → **Quit HashDeck**.
+
+If you prefer a visible Terminal window, the ZIP also includes `Start HashDeck.command`. Closing that window stops HashDeck.
+
+---
+
+## Linux
+
+The packaged build is for **64-bit Intel/AMD** Linux. No `sudo` is needed to run HashDeck, and the app should not be run as root.
+
+The build is made on Ubuntu 22.04, so it needs **glibc 2.35 or newer** (Ubuntu 22.04+, Debian 12+, current Kali, Fedora 36+). On an older distribution, use the [source instructions](#run-from-source).
+
+### Option A — one command (recommended)
+
+Open a terminal and run:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/saeidpiryaee/hashdeck/main/install.sh | bash
+```
+
+The installer:
+
+- downloads the latest Linux release;
+- installs it in `~/.local/share/hashdeck`;
+- adds a **HashDeck** entry to your application menu and a desktop shortcut;
+- creates a `hashdeck` command in `~/.local/bin`;
+- starts HashDeck in the background and opens your browser.
+
+If your desktop does not refresh its menu immediately, log out and back in, or run `~/.local/share/hashdeck/install-linux-shortcut.sh`.
+
+### Option B — download by hand
+
+> **The `.tar.gz` file is an archive, not a folder.** If `ls` shows only `HashDeck-linux.tar.gz`, you have not extracted it yet.
+
+```bash
+mkdir -p ~/Applications/HashDeck
+tar -xzf ~/Downloads/HashDeck-linux.tar.gz -C ~/Applications/HashDeck
+cd ~/Applications/HashDeck
 ./start.sh
 ```
 
-`start.sh` creates `.venv`, installs the dependencies and opens the browser. It also runs a packaged `HashDeck` binary if one sits next to it.
+The first launch opens <http://127.0.0.1:8787>.
 
-### macOS
-
-```bash
-cd hashdeck
-chmod +x "Start HashDeck.command"
-./"Start HashDeck.command"
-```
-
-### Windows
-
-Double-click **`Start HashDeck.bat`**. It creates `.venv`, installs the dependencies and starts HashDeck without leaving a console window when `pythonw.exe` is available.
-
-If Python is missing, install it from [python.org](https://www.python.org/downloads/) and tick **Add python.exe to PATH** during setup.
-
-### Manual start (any OS)
+To add the application-menu entry later:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python app.py
+~/Applications/HashDeck/install-linux-shortcut.sh
 ```
 
-Open <http://127.0.0.1:8787> if the browser does not open by itself.
+**To stop:** gear icon → **Quit HashDeck**. Closing the browser tab alone does not stop the local server.
 
-### Environment variables
+### Why the old release crashed on some CPUs
 
-| Variable | Default | Meaning |
-| --- | --- | --- |
-| `HASHDECK_PORT` | `8787` | Local web-UI port |
-| `HASHDECK_HOST` | `127.0.0.1` | Bind address. Keep it on localhost unless you really need remote access |
-| `HASHDECK_NO_BROWSER` | unset | Set to `1` to skip auto-opening the browser |
-| `PYTHON` | `python3` | Interpreter used by the shell launchers |
+The first `v1.1.0` Linux build was compiled with AVX2 instructions and crashed with `Illegal instruction` on older Intel/AMD processors. **`v1.1.1` and later are built for baseline 64-bit CPUs** and work on the same machines. If you downloaded the app before, grab the current release again.
 
-If the port is already in use, HashDeck refuses to start and tells you how to find the old process. A packaged build simply opens the copy that is already running.
+---
 
-## Using HashDeck
+## First run: scan and update the fleet
 
 1. **Open Credentials** (gear icon, top right).
-   - **Antminer:** user `root`; password `root` or `toor`. HashDeck tries the entered password plus both common defaults.
-   - **Whatsminer:** `admin` / `admin` by default. API v3 also tries the `super` account as a fallback.
+   - **Antminer:** user `root`; password `root` or `toor`.
+   - **Whatsminer:** `admin` / `admin` by default.
    - **AvalonMiner:** web login, factory default `admin` / `admin`.
    - **Innosilicon:** web login, factory default `admin` / `admin`.
-2. **Pick the subnet.** HashDeck pre-fills the recommended physical LAN CIDR. The pill in the header shows the interface and address it detected.
-3. **Scan network.** The inventory fills as hosts answer.
-4. **Select miners** with the checkboxes or **Select all**. Use the vendor filters and search box to narrow the list. Click a row or **↗** to open the miner's own page.
+
+2. **Check the subnet.** HashDeck pre-fills the CIDR of the network interface it detected. The pill in the header shows the interface and address.
+
+3. **Click Scan network.** Miners appear as they answer.
+
+4. **Select miners** with the checkboxes or **Select all**. Vendor filters and the search box narrow the list. Click any row or its **↗** button to open that miner's own web page in a new tab.
+
 5. **Fill in the vendor card** you want to update:
    - Pool URL, for example `stratum+tcp://pool.example.com:3333`
    - Worker base, for example `saeed`
    - Optional **Start at** number
    - Pool password (defaults to `x`)
-6. **Update selected** or **All \<brand\>**.
-7. Review the confirmation list — it shows the exact IP → worker mapping and confirms that all 3 slots will be written.
-8. Watch the per-miner results. Green means the miner confirmed the change. The result list is the source of truth.
+
+6. **Click Update selected** or **All \<brand\>**.
+
+7. **Review the confirmation list.** It shows the exact IP → worker mapping and confirms that all 3 slots will be written.
+
+8. **Watch the per-miner results.** Green means the miner confirmed the change. The result list is the source of truth.
 
 ### Worker numbering
 
-- Targets are always ordered by IP address, so the mapping is predictable.
-- A plain name is numbered: `saeed` → `saeed.001`, `saeed.002`, … (three digits, growing past 999).
+- Targets are ordered by IP address, so the mapping is predictable.
+- A plain name is numbered: `saeed` → `saeed.001`, `saeed.002`, …
 - A name ending in a number sets the start: `saeed.011` starts at 11.
-- The same generated worker is written to **all 3 pool slots** on that miner, together with the same pool URL and password. The next miner gets the next number.
-- Templates are rendered per miner. If a template would produce the same name twice, HashDeck refuses the deployment and asks for a unique token such as `{last}`.
+- The same worker is written to **all 3 pool slots** on that miner, with the same pool URL and password. The next miner gets the next number.
+- If a template would produce the same name twice, HashDeck refuses the deployment and asks for a unique token such as `{last}`.
 
 ### Worker template tokens
 
@@ -173,6 +233,8 @@ If the port is already in use, HashDeck refuses to start and tells you how to fi
 | `{model}` | Slugged model name | `s19k-pro` |
 | `{index}` | Sequence number, starting at **Start at** | `1` |
 | `{vendor}` | Vendor key | `antminer`, `whatsminer`, `avalon`, `innosilicon` |
+
+---
 
 ## Monitoring and alerts
 
@@ -188,6 +250,23 @@ HashDeck reads telemetry only; it does not change fan curves, overclocking, volt
   - warnings such as “Board 2 is 83.0 °C — above the safe limit.”
 - **Refresh telemetry** in the dialog re-reads only that miner.
 - Thresholds are deliberately conservative: chip temperatures warn at 80 °C and become critical at 90 °C; board temperatures warn at 70 °C and become critical at 82 °C. A fan reporting 0 RPM and a board reporting 0 chips raise alerts.
+
+---
+
+## Supported miners
+
+| Brand | Reads | Pool writes | Write verification |
+| --- | --- | --- | --- |
+| **Antminer** (Bitmain) | Stock HTTP Digest CGI + cgminer `4028` fallback | `POST /cgi-bin/set_miner_conf.cgi` | Re-reads the miner configuration |
+| **Whatsminer** (MicroBT) | API v2 `4028`, API v3 `4433` | Encrypted API v2/v3; LuCI web-UI fallback | Re-reads live pools; silent no-ops are failures |
+| **AvalonMiner** (Canaan) | cgminer `4028` (`summary`, `estats`, `pools`) | HTTPS `8443` REST, legacy `setpool` fallback | Verifies saved pools, then reboots |
+| **Innosilicon** | Web REST `/api/getAll`; cgminer fallback | `/api/updatePools` + `restartCgMiner` | Re-reads the pool list |
+
+### A note on AvalonMiner and Innosilicon support
+
+Antminer and Whatsminer support was developed and confirmed against real hardware on a live LAN. AvalonMiner and Innosilicon support is implemented from the vendors' documented local APIs and is covered by automated mock tests, but it has **not yet been verified on physical Avalon or Innosilicon units**. The code reads before it writes, verifies after it writes, and never reports a change that the miner did not confirm. If a firmware variant behaves differently, open an issue with the model, firmware version and the error shown in HashDeck.
+
+---
 
 ## Vendor notes
 
@@ -231,6 +310,8 @@ Important Whatsminer prerequisites:
 - If the firmware needs it, HashDeck calls `/api/restartCgMiner` and re-reads the pools.
 - Very old Innosilicon firmware that only exposes cgminer on `4028` is detected read-only with a clear explanation.
 
+---
+
 ## Safety and privacy
 
 - Pool changes take effect immediately on Whatsminer and after an apply cycle on Antminer. Avalon reboots. Expect a brief hashing interruption.
@@ -240,7 +321,57 @@ Important Whatsminer prerequisites:
 - Miner management traffic is unencrypted HTTP/TCP on your LAN, except for the encrypted Whatsminer payloads and Avalon/Innosilicon HTTPS where used. Use a trusted management network or VLAN.
 - HashDeck only changes pool and worker settings. It does not flash firmware, factory reset or change network configuration.
 
+---
+
 ## Troubleshooting
+
+### Windows: “Windows protected your PC”
+
+Click **More info → Run anyway**. The build is unsigned, not malicious. If company policy blocks it, build from source or run the Linux/macOS build.
+
+### Windows: antivirus flags HashDeck.exe
+
+PyInstaller executables are sometimes treated as “unknown” by antivirus heuristics. Add the HashDeck folder to your antivirus exclusions, or build from source. Do not download HashDeck from anywhere except this repository's Releases page.
+
+### Windows: nothing opens after double-clicking
+
+- Make sure you extracted the ZIP first. Running inside the ZIP preview can fail silently.
+- Keep `HashDeck.exe` in its folder; do not move it alone.
+- Wait 5–10 seconds: the first launch unpacks the embedded Python runtime.
+- Open <http://127.0.0.1:8787> manually.
+- If a firewall prompt appears, allow it on **private networks** only.
+
+### macOS: “cannot be opened because the developer cannot be verified”
+
+Right-click (Control-click) **HashDeck.app**, choose **Open**, then **Open** again. Or use the one-line installer, which removes the quarantine flag for you.
+
+### Linux: the command does nothing or `hashdeck` is not found
+
+Run the full path:
+
+```bash
+~/.local/share/hashdeck/start.sh
+```
+
+If you installed by hand, run `./start.sh` from the extracted folder. If your desktop refuses to launch the shortcut, mark it trusted in your file manager or run it once from a terminal.
+
+### Linux: “Illegal instruction” or the app closes immediately
+
+You are running the old `v1.1.0` Linux build, which required AVX2. Download the current release (`v1.1.1` or newer) or use the one-line installer. The new build targets baseline 64-bit CPUs.
+
+### Port 8787 is already in use
+
+The packaged app simply opens the copy that is already running and exits. For a source install, find the old process:
+
+```bash
+ss -ltnp 'sport = :8787'
+```
+
+Stop it, or use another port:
+
+```bash
+HASHDECK_PORT=8788 ./start.sh
+```
 
 ### No miners found
 
@@ -277,25 +408,39 @@ Important Whatsminer prerequisites:
 - Some firmware needs a cgminer restart before new pools appear. HashDeck calls it automatically when verification fails.
 - Older units with only the legacy cgminer API are intentionally read-only; use the vendor's web UI for those.
 
-### Scan says the subnet is too large
+### The scan says the subnet is too large
 
-- The limit is 4,096 addresses per sweep. Use a smaller range such as a `/20` or `/24`.
+The limit is 4,096 addresses per sweep. Use a smaller range such as a `/20` or `/24`.
 
-### Port already in use
+---
 
-```bash
-HASHDECK_PORT=8788 ./start.sh
-```
+## Run from source
 
-### A stale copy is still running
-
-HashDeck refuses to start when `8787` is taken and names the port. Find the old process with:
+Use this for development or on a Mac with an Intel processor. Requires **Python 3.10 or newer**.
 
 ```bash
-ss -ltnp 'sport = :8787'
+git clone https://github.com/saeidpiryaee/hashdeck.git
+cd hashdeck
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python app.py
 ```
 
-Stop it, or use another port.
+Then open <http://127.0.0.1:8787> if the browser does not open by itself.
+
+On Linux and macOS you can also run `./start.sh`, which creates the virtual environment and installs the dependencies on first use. On Windows, double-click **`Start HashDeck.bat`**; if Python is missing, install it from [python.org](https://www.python.org/downloads/) and tick **Add python.exe to PATH**.
+
+### Environment variables
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `HASHDECK_PORT` | `8787` | Local web-UI port |
+| `HASHDECK_HOST` | `127.0.0.1` | Bind address. Keep it on localhost unless you really need remote access |
+| `HASHDECK_NO_BROWSER` | unset | Set to `1` to skip auto-opening the browser |
+| `PYTHON` | `python3` | Interpreter used by the shell launchers |
+
+---
 
 ## Development
 
@@ -305,7 +450,7 @@ python3 -m venv .venv
 .venv/bin/python -m pytest -q
 ```
 
-The suite has **59 tests** and uses local mock miners: Antminer HTTP Digest, Whatsminer API v2/v3 with token + AES, plus parser and write-flow tests for Avalon and Innosilicon. It covers digest auth, credential fallback, pool preservation, encrypted writes, permission errors, silent no-ops, API validation and job state.
+The suite has **61 tests** and uses local mock miners: Antminer HTTP Digest, Whatsminer API v2/v3 with token + AES, plus parser and write-flow tests for Avalon and Innosilicon. It covers digest auth, credential fallback, pool preservation, encrypted writes, permission errors, silent no-ops, API validation and job state.
 
 ### Project layout
 
@@ -328,11 +473,14 @@ static/app.js              UI state, jobs, dialogs, live telemetry
 tests/                     Mock miner servers and pytest suite
 hashdeck.spec              PyInstaller desktop build recipe
 .github/workflows/build.yml  Test + cross-platform release builds
+install.sh                 Linux one-line installer
+install-macos.sh           macOS one-line installer
 start.sh / run.sh          Linux and macOS launchers
 Start HashDeck.bat / .vbs  Windows launchers
 Start HashDeck.command     macOS double-click launcher
 HashDeck.desktop           Linux desktop shortcut
 install-linux-shortcut.sh  Adds HashDeck to the Linux app menu and desktop
+docs/                      Screenshots and per-platform quick-start files
 static/icon.svg            App icon
 ```
 
@@ -343,7 +491,9 @@ pip install pyinstaller
 pyinstaller --clean --noconfirm hashdeck.spec
 ```
 
-The result is `dist/HashDeck` (`dist/HashDeck.exe` on Windows). The GitHub Actions workflow runs the same recipe on Linux, Windows and macOS, and attaches the archives to a release when you push a `v*` tag.
+The result is `dist/HashDeck` (`dist/HashDeck.exe` on Windows, `dist/HashDeck.app` on macOS). The GitHub Actions workflow runs the same recipe on Linux, Windows and macOS, and attaches the archives to a release when you push a `v*` tag.
+
+---
 
 ## Limitations
 
@@ -353,6 +503,8 @@ The result is `dist/HashDeck` (`dist/HashDeck.exe` on Windows). The GitHub Actio
 - AvalonMiner and Innosilicon support is based on documented APIs and mock tests, not yet on physical hardware.
 - IPv4 only.
 - No scheduled or unattended operation: every deployment is started from the open browser session.
+
+---
 
 ## Author
 

@@ -1,0 +1,36 @@
+HashDeck - macOS quick start (Apple Silicon)
+=============================================
+
+HashDeck does not need Python when you use the packaged app.
+
+1. Double-click HashDeck.app.
+
+2. The first time, macOS may say the app cannot be opened because the
+   developer cannot be verified. That is normal for an unsigned free app.
+   Right-click (or Control-click) HashDeck.app, choose "Open", then
+   click "Open" again. macOS remembers this choice.
+
+3. Your browser opens http://127.0.0.1:8787 automatically.
+   If it does not, open that address yourself in Safari, Chrome or Firefox.
+
+4. Click the gear icon (top right) to check the miner usernames/passwords.
+
+5. Type your subnet and click "Scan network".
+
+If you prefer a Terminal launcher
+---------------------------------
+Double-click "Start HashDeck.command". A small Terminal window stays open
+while HashDeck runs; closing that window stops HashDeck.
+
+To stop HashDeck
+----------------
+Open the gear icon and click "Quit HashDeck", then close the browser tab.
+Your miners keep mining with their current settings.
+
+Intel Macs
+----------
+The downloadable app is built for Apple Silicon (M1, M2, M3, M4).
+On an Intel Mac, install Python 3.10+ from https://www.python.org/downloads/macos/
+and run HashDeck from source; see the README.
+
+Project page: https://github.com/saeidpiryaee/hashdeck

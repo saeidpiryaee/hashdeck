@@ -34,7 +34,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          # Build Linux on Ubuntu 22.04 with the distro Python. The
+          # setup-python toolcache on newer runners is compiled for AVX2,
+          # which crashes with "invalid opcode" on older Intel/AMD CPUs.
+          - os: ubuntu-22.04
             artifact: HashDeck-linux
             asset: HashDeck-linux.tar.gz
           - os: windows-latest
@@ -46,40 +49,75 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+
+      - name: Set up Python (Windows and macOS)
+        if: runner.os != 'Linux'
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install build dependencies
+
+      - name: Install build dependencies (Windows and macOS)
+        if: runner.os != 'Linux'
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt pyinstaller
-      - name: Build with PyInstaller
+
+      - name: Install build dependencies (Linux, portable baseline)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3 python3-venv python3-pip
+          /usr/bin/python3 -m venv .venv-build
+          .venv-build/bin/python -m pip install --upgrade pip
+          .venv-build/bin/python -m pip install -r requirements.txt pyinstaller
+
+      - name: Build with PyInstaller (Windows and macOS)
+        if: runner.os != 'Linux'
         run: pyinstaller --clean --noconfirm hashdeck.spec
+
+      - name: Build with PyInstaller (Linux)
+        if: runner.os == 'Linux'
+        run: .venv-build/bin/pyinstaller --clean --noconfirm hashdeck.spec
+
+      - name: Verify the Linux build starts
+        if: runner.os == 'Linux'
+        run: |
+          HASHDECK_NO_BROWSER=1 HASHDECK_PORT=8799 ./dist/HashDeck &
+          pid=$!
+          ok=0
+          for i in $(seq 1 40); do
+            if curl -fs --max-time 1 http://127.0.0.1:8799/api/health; then ok=1; break; fi
+            sleep 0.5
+          done
+          kill "$pid" 2>/dev/null || true
+          test "$ok" = "1"
 
       - name: Package (Linux)
         if: runner.os == 'Linux'
         run: |
           mkdir -p package
           cp dist/HashDeck package/
-          cp start.sh run.sh install-linux-shortcut.sh "HashDeck.desktop" README.md package/
+          cp start.sh run.sh install-linux-shortcut.sh "HashDeck.desktop" README.md docs/QUICKSTART-Linux.txt package/
           chmod +x package/HashDeck package/start.sh package/run.sh package/install-linux-shortcut.sh package/"HashDeck.desktop"
           tar -czf "${{ matrix.asset }}" -C package .
+
       - name: Package (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path package | Out-Null
           Copy-Item dist/HashDeck.exe package/
-          Copy-Item "Start HashDeck.bat","Start HashDeck.vbs","README.md" package/ -ErrorAction SilentlyContinue
+          Copy-Item "Start HashDeck.bat","Start HashDeck.vbs","README.md","docs/QUICKSTART-Windows.txt" package/ -ErrorAction SilentlyContinue
           Compress-Archive -Path package/* -DestinationPath "${{ matrix.asset }}"
+
       - name: Package (macOS)
         if: runner.os == 'macOS'
         run: |
-          mkdir -p package
-          cp dist/HashDeck package/
-          cp "Start HashDeck.command" README.md package/ 2>/dev/null || true
-          chmod +x package/HashDeck package/"Start HashDeck.command"
-          zip -r "${{ matrix.asset }}" package
+          mkdir -p package/HashDeck
+          ditto dist/HashDeck.app package/HashDeck/HashDeck.app
+          cp "Start HashDeck.command" README.md docs/QUICKSTART-macOS.txt package/HashDeck/
+          chmod +x "package/HashDeck/Start HashDeck.command"
+          ditto -c -k --sequesterRsrc --keepParent package/HashDeck "${{ matrix.asset }}"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

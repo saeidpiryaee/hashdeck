@@ -31,6 +31,8 @@ from minerlib.scan import get_interfaces, probe_ip, recommended_cidr, scan_netwo
 from minerlib.whatsminer import PERMISSION_MESSAGE, WhatsminerError, WhatsminerV2, WhatsminerV3
 from minerlib.whatsminer_web import WhatsminerWeb
 
+APP_VERSION = "1.1.1"
+
 if getattr(sys, "frozen", False):  # PyInstaller one-file build
     BASE_DIR = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
 else:
@@ -727,7 +729,31 @@ def index():
 
 @app.get("/api/health")
 def health():
-    return jsonify({"ok": True, "version": "1.1.0"})
+    return jsonify({"ok": True, "version": APP_VERSION})
+
+
+def _stop_process() -> None:
+    """Exit the local server. Kept separate so tests can replace it."""
+
+    os._exit(0)
+
+
+@app.post("/api/quit")
+def quit_app():
+    """Stop the local dashboard.
+
+    The packaged builds have no console window, so this is the friendly way
+    to close HashDeck on Windows, macOS and Linux. Miners keep hashing.
+    """
+
+    if request.remote_addr not in {"127.0.0.1", "::1", "::ffff:127.0.0.1"}:
+        return jsonify({"ok": False, "error": "Only local requests can stop HashDeck."}), 403
+    # Requiring JSON makes browsers send a CORS preflight, so a random website
+    # cannot shut down the dashboard with a simple form post.
+    if not request.is_json:
+        return jsonify({"ok": False, "error": "Send an empty JSON object."}), 415
+    threading.Timer(0.4, _stop_process).start()
+    return jsonify({"ok": True, "message": "HashDeck is shutting down."})
 
 
 @app.get("/api/network")

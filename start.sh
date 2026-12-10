@@ -2,7 +2,14 @@
 # HashDeck launcher for Linux and macOS (run from a terminal or a shortcut).
 set -euo pipefail
 
-cd "$(dirname "$0")"
+# Resolve symlinks so `~/.local/bin/hashdeck` works from any directory.
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+cd "$(cd -P "$(dirname "$SOURCE")" && pwd)"
 
 # A packaged build placed next to this script always wins.
 if [ -x "./HashDeck" ]; then
