@@ -286,6 +286,10 @@ Yes. With **Live · 30s** turned on, it refreshes the fleet every 30 seconds and
 
 **Antminer**, **Whatsminer**, **AvalonMiner** and **Innosilicon**. Antminer and Whatsminer are confirmed on real hardware; AvalonMiner and Innosilicon are implemented from their documented local APIs and covered by mock tests.
 
+### Is HashDeck an alternative to WhatsminerTool or the Antminer web page?
+
+For pool and worker changes across many rigs, yes. On some Whatsminer firmware you still need **WhatsminerTool** once to enable API write access or change the admin password; HashDeck then handles the bulk work. For Antminer it uses the same stock web API as the miner's own page, without opening every page by hand.
+
 ### Does HashDeck need internet access, a cloud account or a subscription?
 
 No. It runs entirely on your computer and talks directly to miners on your local network. There is no account, no cloud service, no telemetry and no subscription. HashDeck is free and open source under the MIT license.
