@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# HashDeck launcher for Linux and macOS (run from a terminal or a shortcut).
+set -euo pipefail
+
+cd "$(dirname "$0")"
+
+# A packaged build placed next to this script always wins.
+if [ -x "./HashDeck" ]; then
+  exec "./HashDeck"
+fi
+if [ -x "./HashDeck.app/Contents/MacOS/HashDeck" ]; then
+  exec "./HashDeck.app/Contents/MacOS/HashDeck"
+fi
+
+PYTHON="${PYTHON:-python3}"
+VENV=".venv"
+
+if [ ! -x "$VENV/bin/python" ]; then
+  echo "First run: setting up HashDeck in $VENV ..."
+  "$PYTHON" -m venv "$VENV"
+  "$VENV/bin/python" -m pip install --upgrade pip >/dev/null
+  "$VENV/bin/python" -m pip install -r requirements.txt
+fi
+
+export PYTHONUNBUFFERED=1
+exec "$VENV/bin/python" app.py

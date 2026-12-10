@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>HashDeck · Miner Fleet Control</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-a" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-b" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="HashDeck home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M24 3.5 42 13.5v21L24 44.5 6 34.5v-21L24 3.5Z" stroke="currentColor" stroke-width="2"/>
+          <path d="M16 31V19l16 12V19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="24" cy="24" r="2.4" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>HASHDECK</strong>
+        <span>fleet control</span>
+      </span>
+    </a>
+
+    <div class="top-actions">
+      <div class="net-pill" id="netPill" title="Detected local network">
+        <span class="dot"></span>
+        <span id="netPillText">finding network…</span>
+      </div>
+      <button class="live-btn on" id="btnLive" type="button" title="Toggle automatic telemetry refresh" aria-pressed="true">
+        <i></i><span>Live · 30s</span>
+      </button>
+      <button class="icon-btn" id="btnRefresh" type="button" title="Refresh miner data" aria-label="Refresh miner data">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
+      </button>
+      <button class="icon-btn" id="btnExport" type="button" title="Export fleet snapshot" aria-label="Export fleet snapshot">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
+      </button>
+      <button class="icon-btn" id="btnSettings" type="button" title="Credentials and settings" aria-label="Credentials and settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.86 2.86-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21h-4v-.1A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.86-2.86.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3v-4h.1A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.88l-.06-.06L7.06 3.8l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3h4v.1A1.7 1.7 0 0 0 15.4 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.86 2.86-.06.06A1.7 1.7 0 0 0 19.4 9c.1.4.3.75.6 1 .3.25.7.4 1.1.4h.1v4h-.1a1.7 1.7 0 0 0-1.7.6Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> NETWORK OPERATIONS</p>
+        <h1>Sweep the subnet.<br><em>Retune the fleet.</em></h1>
+        <p class="hero-sub">Find Antminer, Whatsminer, AvalonMiner and Innosilicon rigs on your local network, watch every hashboard, and push pool and worker settings to all of them at once.</p>
+        <div class="hero-chips">
+          <span>Local only</span>
+          <span>No cloud</span>
+          <span>Bulk deploy</span>
+        </div>
+      </div>
+
+      <div class="scan-console">
+        <span class="corner corner-tl"></span>
+        <span class="corner corner-tr"></span>
+        <span class="corner corner-bl"></span>
+        <span class="corner corner-br"></span>
+        <div class="console-head">
+          <div>
+            <p class="micro-label">TARGET SUBNET</p>
+            <p class="console-title">Discovery sweep</p>
+          </div>
+          <span class="console-status" id="consoleStatus"><i></i> idle</span>
+        </div>
+        <div class="scan-row">
+          <div class="input-wrap mono">
+            <input id="cidrInput" type="text" spellcheck="false" value="192.168.1.0/24" aria-label="Subnet to scan">
+          </div>
+          <button class="btn btn-primary" id="btnScan" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <span>Scan network</span>
+          </button>
+        </div>
+        <div class="detected-row">
+          <span class="detected-label">Detected</span>
+          <button class="link-btn" id="btnUseDetected" type="button">wlan0 · 192.168.1.20/24</button>
+        </div>
+        <div class="scan-progress" id="scanProgress" hidden>
+          <div class="scan-progress-meta">
+            <span id="scanProgressText">Scanning subnet…</span>
+            <span id="scanProgressCount">0 / 0</span>
+          </div>
+          <div class="progress-track"><span class="progress-fill" id="scanProgressFill" style="width:0%"></span></div>
+          <div class="scan-found"><span id="scanFound">0</span> miners found so far</div>
+        </div>
+        <p class="console-foot" id="consoleFoot">TCP discovery across ports 80, 4028, 4433 and 8443.</p>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Fleet summary">
+      <article class="stat-card stat-total">
+        <div class="stat-top"><span>Total miners</span><span class="stat-icon">◎</span></div>
+        <strong id="statTotal">0</strong>
+        <div class="stat-bar"><i style="width:0%"></i></div>
+        <small id="statTotalSub">waiting for scan</small>
+      </article>
+      <article class="stat-card stat-ant">
+        <div class="stat-top"><span>Antminer</span><span class="stat-icon">A</span></div>
+        <strong id="statAnt">0</strong>
+        <div class="stat-bar"><i style="width:0%"></i></div>
+        <small id="statAntSub">HTTP CGI control</small>
+      </article>
+      <article class="stat-card stat-wm">
+        <div class="stat-top"><span>Whatsminer</span><span class="stat-icon">W</span></div>
+        <strong id="statWm">0</strong>
+        <div class="stat-bar"><i style="width:0%"></i></div>
+        <small id="statWmSub">API v2 / v3 control</small>
+      </article>
+      <article class="stat-card stat-other">
+        <div class="stat-top"><span>Avalon / Inno</span><span class="stat-icon">V</span></div>
+        <strong id="statOther">0</strong>
+        <div class="stat-bar"><i style="width:0%"></i></div>
+        <small id="statOtherSub">CGMiner / REST control</small>
+      </article>
+      <article class="stat-card stat-selected">
+        <div class="stat-top"><span>Selected</span><span class="stat-icon">✓</span></div>
+        <strong id="statSelected">0</strong>
+        <div class="stat-bar"><i style="width:0%"></i></div>
+        <small id="statSelectedSub">ready to deploy</small>
+      </article>
+    </section>
+
+    <section class="panel fleet-panel">
+      <div class="panel-head fleet-head">
+        <div>
+          <p class="micro-label">LIVE INVENTORY</p>
+          <h2>Fleet <span class="count-chip" id="fleetCount">0</span></h2>
+        </div>
+        <div class="fleet-tools">
+          <div class="segmented" id="filters" role="group" aria-label="Filter miners">
+            <button class="active" data-filter="all" type="button">All <span id="cntAll">0</span></button>
+            <button data-filter="antminer" type="button">Antminer <span id="cntAnt">0</span></button>
+            <button data-filter="whatsminer" type="button">Whatsminer <span id="cntWm">0</span></button>
+            <button data-filter="avalon" type="button">Avalon <span id="cntAv">0</span></button>
+            <button data-filter="innosilicon" type="button">Innosilicon <span id="cntIn">0</span></button>
+          </div>
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <input id="searchInput" type="search" placeholder="Search IP, model, worker" aria-label="Search miners">
+          </label>
+          <button class="btn btn-ghost btn-sm" id="btnSelectAll" type="button">Select all</button>
+        </div>
+      </div>
+      <p class="fleet-hint">Click any miner row, or the <strong>↗</strong> button, to open that miner's web page in a new tab. Use <strong>Telemetry</strong> for hashboard temperatures, fans and power. <span class="monitor-stamp" id="monitorStamp">Live telemetry idle</span></p>
+
+      <div class="table-wrap">
+        <table class="fleet-table">
+          <thead>
+            <tr>
+              <th class="check-col"><input type="checkbox" id="checkAll" aria-label="Select all visible miners"></th>
+              <th class="sortable" data-sort="ip">Miner</th>
+              <th class="sortable" data-sort="model">Model</th>
+              <th class="sortable" data-sort="hashrate">Health</th>
+              <th>Pool / worker</th>
+              <th class="sortable" data-sort="status">Status</th>
+              <th class="action-col"></th>
+            </tr>
+          </thead>
+          <tbody id="fleetBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyState">
+          <div class="radar" aria-hidden="true"><span></span><span></span><span></span><i></i></div>
+          <h3>No miners on the board yet</h3>
+          <p>Scan your subnet to discover Antminer, Whatsminer, AvalonMiner and Innosilicon rigs.</p>
+          <button class="btn btn-primary btn-sm" id="btnEmptyScan" type="button">Run first scan</button>
+        </div>
+        <div class="empty-state compact" id="emptyFilter" hidden>
+          <h3>Nothing matches this view</h3>
+          <p>Change the filter or search text.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="deploy-section">
+      <div class="section-head">
+        <div>
+          <p class="micro-label">BULK CONFIGURATION</p>
+          <h2>Deploy settings <span>vendor-specific profiles</span></h2>
+        </div>
+        <p class="section-note">Selections are independent per vendor. Plain worker names are auto-numbered, and every change fills all 3 pool slots.</p>
+      </div>
+
+      <div class="config-grid">
+        <article class="config-card antminer-card" data-vendor="antminer">
+          <div class="card-accent"></div>
+          <header class="config-head">
+            <span class="vendor-icon">A</span>
+            <div>
+              <h3>Antminer</h3>
+              <p>S19 / S19K Pro · HTTP Digest</p>
+            </div>
+            <span class="target-chip" id="antTargetChip">0 selected</span>
+          </header>
+          <div class="config-body">
+            <label class="field">
+              <span>Pool URL</span>
+              <input id="antPoolUrl" class="mono" type="text" spellcheck="false" placeholder="stratum+tcp://pool.example.com:3333">
+            </label>
+            <div class="field-row worker-row">
+              <label class="field">
+                <span>Worker name / template</span>
+                <input id="antWorker" class="mono" type="text" spellcheck="false" placeholder="saeed">
+              </label>
+              <label class="field field-start">
+                <span>Start at no.</span>
+                <input id="antWorkerStart" class="mono" type="number" min="0" max="999999" step="1" value="1">
+              </label>
+            </div>
+            <div class="token-row" data-target="antWorker">
+              <span>Insert:</span>
+              <button type="button" data-token="{ip}">{ip}</button>
+              <button type="button" data-token="{last}">{last}</button>
+              <button type="button" data-token="{model}">{model}</button>
+              <button type="button" data-token="{index}">{index}</button>
+            </div>
+            <div class="slot-note">
+              Plain names are numbered automatically: <code>saeed</code> → <code>saeed.001</code>, <code>saeed.002</code>…
+              Each miner gets its own number in <strong>all 3 pool slots</strong>, with the same pool URL.
+            </div>
+            <div class="field-row">
+              <label class="field">
+                <span>Pool password</span>
+                <input id="antPoolPass" class="mono" type="text" spellcheck="false" value="x">
+              </label>
+              <div class="preview-box">
+                <span>Worker preview</span>
+                <code id="antPreview">saeed.001</code>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-primary" id="btnApplyAntSelected" type="button">Update selected <span id="antSelectedCount">(0)</span></button>
+              <button class="btn btn-quiet" id="btnApplyAntAll" type="button">All Antminers <span id="antAllCount">(0)</span></button>
+            </div>
+            <p class="card-note">Login defaults: <code>root</code> / <code>toor</code> or <code>root</code>.</p>
+          </div>
+        </article>
+
+        <article class="config-card whatsminer-card" data-vendor="whatsminer">
+          <div class="card-accent"></div>
+          <header class="config-head">
+            <span class="vendor-icon">W</span>
+            <div>
+              <h3>Whatsminer</h3>
+              <p>M50 / M5x · API v2 + v3</p>
+            </div>
+            <span class="target-chip" id="wmTargetChip">0 selected</span>
+          </header>
+          <div class="config-body">
+            <label class="field">
+              <span>Pool URL</span>
+              <input id="wmPoolUrl" class="mono" type="text" spellcheck="false" placeholder="stratum+tcp://pool.example.com:3333">
+            </label>
+            <div class="field-row worker-row">
+              <label class="field">
+                <span>Worker name / template</span>
+                <input id="wmWorker" class="mono" type="text" spellcheck="false" placeholder="saeed">
+              </label>
+              <label class="field field-start">
+                <span>Start at no.</span>
+                <input id="wmWorkerStart" class="mono" type="number" min="0" max="999999" step="1" value="1">
+              </label>
+            </div>
+            <div class="token-row" data-target="wmWorker">
+              <span>Insert:</span>
+              <button type="button" data-token="{ip}">{ip}</button>
+              <button type="button" data-token="{last}">{last}</button>
+              <button type="button" data-token="{model}">{model}</button>
+              <button type="button" data-token="{index}">{index}</button>
+            </div>
+            <div class="slot-note">
+              Plain names are numbered automatically: <code>saeed</code> → <code>saeed.001</code>, <code>saeed.002</code>…
+              Each miner gets its own number in <strong>all 3 pool slots</strong>, with the same pool URL.
+            </div>
+            <div class="field-row">
+              <label class="field">
+                <span>Pool password</span>
+                <input id="wmPoolPass" class="mono" type="text" spellcheck="false" value="x">
+              </label>
+              <div class="preview-box">
+                <span>Worker preview</span>
+                <code id="wmPreview">saeed.001</code>
+              </div>
+            </div>
+            <div class="api-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5"/><circle cx="12" cy="17.2" r=".8" fill="currentColor" stroke="none"/></svg>
+              <p>HashDeck verifies every write. If the API write switch is off, it falls back to the miner web UI (and briefly restarts mining). A non-default admin password may be required on legacy firmware.</p>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-primary" id="btnApplyWmSelected" type="button">Update selected <span id="wmSelectedCount">(0)</span></button>
+              <button class="btn btn-quiet" id="btnApplyWmAll" type="button">All Whatsminers <span id="wmAllCount">(0)</span></button>
+            </div>
+            <p class="card-note">API defaults: <code>admin</code> / <code>admin</code>; v3 also tries <code>super</code> / <code>super</code>.</p>
+          </div>
+        </article>
+        <article class="config-card avalon-card" data-vendor="avalon">
+          <div class="card-accent"></div>
+          <header class="config-head">
+            <span class="vendor-icon">V</span>
+            <div>
+              <h3>AvalonMiner</h3>
+              <p>A10 – A15 · CGMiner + HTTPS</p>
+            </div>
+            <span class="target-chip" id="avTargetChip">0 selected</span>
+          </header>
+          <div class="config-body">
+            <label class="field">
+              <span>Pool URL</span>
+              <input id="avPoolUrl" class="mono" type="text" spellcheck="false" placeholder="stratum+tcp://pool.example.com:3333">
+            </label>
+            <div class="field-row worker-row">
+              <label class="field">
+                <span>Worker name / template</span>
+                <input id="avWorker" class="mono" type="text" spellcheck="false" placeholder="saeed">
+              </label>
+              <label class="field field-start">
+                <span>Start at no.</span>
+                <input id="avWorkerStart" class="mono" type="number" min="0" max="999999" step="1" value="1">
+              </label>
+            </div>
+            <div class="token-row" data-target="avWorker">
+              <span>Insert:</span>
+              <button type="button" data-token="{ip}">{ip}</button>
+              <button type="button" data-token="{last}">{last}</button>
+              <button type="button" data-token="{model}">{model}</button>
+              <button type="button" data-token="{index}">{index}</button>
+            </div>
+            <div class="slot-note">
+              Avalon saves all 3 slots and applies them after a reboot. HashDeck verifies the saved values first, then restarts the miner.
+            </div>
+            <div class="field-row">
+              <label class="field">
+                <span>Pool password</span>
+                <input id="avPoolPass" class="mono" type="text" spellcheck="false" value="x">
+              </label>
+              <div class="preview-box">
+                <span>Worker preview</span>
+                <code id="avPreview">saeed.001</code>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-primary" id="btnApplyAvSelected" type="button">Update selected <span id="avSelectedCount">(0)</span></button>
+              <button class="btn btn-quiet" id="btnApplyAvAll" type="button">All Avalons <span id="avAllCount">(0)</span></button>
+            </div>
+            <p class="card-note">Login defaults: <code>admin</code> / <code>admin</code>. Older firmware uses port 4028; newer firmware uses HTTPS 8443.</p>
+          </div>
+        </article>
+
+        <article class="config-card innosilicon-card" data-vendor="innosilicon">
+          <div class="card-accent"></div>
+          <header class="config-head">
+            <span class="vendor-icon">I</span>
+            <div>
+              <h3>Innosilicon</h3>
+              <p>T2T / T3H / A11 · Web REST</p>
+            </div>
+            <span class="target-chip" id="inTargetChip">0 selected</span>
+          </header>
+          <div class="config-body">
+            <label class="field">
+              <span>Pool URL</span>
+              <input id="inPoolUrl" class="mono" type="text" spellcheck="false" placeholder="stratum+tcp://pool.example.com:3333">
+            </label>
+            <div class="field-row worker-row">
+              <label class="field">
+                <span>Worker name / template</span>
+                <input id="inWorker" class="mono" type="text" spellcheck="false" placeholder="saeed">
+              </label>
+              <label class="field field-start">
+                <span>Start at no.</span>
+                <input id="inWorkerStart" class="mono" type="number" min="0" max="999999" step="1" value="1">
+              </label>
+            </div>
+            <div class="token-row" data-target="inWorker">
+              <span>Insert:</span>
+              <button type="button" data-token="{ip}">{ip}</button>
+              <button type="button" data-token="{last}">{last}</button>
+              <button type="button" data-token="{model}">{model}</button>
+              <button type="button" data-token="{index}">{index}</button>
+            </div>
+            <div class="slot-note">
+              HashDeck writes all 3 pools through the miner REST API and reads them back. If the firmware needs it, cgminer is restarted automatically.
+            </div>
+            <div class="field-row">
+              <label class="field">
+                <span>Pool password</span>
+                <input id="inPoolPass" class="mono" type="text" spellcheck="false" value="x">
+              </label>
+              <div class="preview-box">
+                <span>Worker preview</span>
+                <code id="inPreview">saeed.001</code>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-primary" id="btnApplyInSelected" type="button">Update selected <span id="inSelectedCount">(0)</span></button>
+              <button class="btn btn-quiet" id="btnApplyInAll" type="button">All Innosilicons <span id="inAllCount">(0)</span></button>
+            </div>
+            <p class="card-note">Login defaults: <code>admin</code> / <code>admin</code>. Legacy units with only cgminer are detected read-only.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+      <div class="panel-head">
+        <div>
+          <p class="micro-label">AUDIT TRAIL</p>
+          <h2>Activity</h2>
+        </div>
+        <button class="link-btn subtle" id="btnClearActivity" type="button">Clear</button>
+      </div>
+      <div class="activity-list" id="activityList">
+        <div class="activity-empty">Nothing deployed yet. Scan a subnet to begin.</div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>HashDeck 1.1</span>
+      <span class="footer-dot"></span>
+      <span>Local network only</span>
+      <span class="footer-dot"></span>
+      <span>Pool changes can restart mining</span>
+    </footer>
+  </main>
+
+  <!-- Miner telemetry dialog -->
+  <dialog class="modal" id="minerDialog">
+    <div class="modal-card miner-detail-card">
+      <div class="modal-head">
+        <div>
+          <p class="micro-label" id="mdVendor">TELEMETRY</p>
+          <h2 id="mdTitle">192.168.1.100</h2>
+        </div>
+        <button class="icon-btn" id="btnMinerClose" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="modal-sub" id="mdSub">Live hashboard, fan and power telemetry.</p>
+      <div class="md-statusrow" id="mdBadges"></div>
+      <div class="md-metrics" id="mdMetrics"></div>
+      <div class="md-alerts" id="mdAlerts"></div>
+      <div class="md-grid">
+        <section class="md-section">
+          <h3>Hashboards</h3>
+          <div id="mdBoards" class="md-list"></div>
+        </section>
+        <section class="md-section">
+          <h3>Fans &amp; power</h3>
+          <div id="mdFans" class="md-list"></div>
+        </section>
+      </div>
+      <section class="md-section">
+        <h3>Pools</h3>
+        <div id="mdPools" class="md-list"></div>
+      </section>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="btnMinerRefresh" type="button">Refresh telemetry</button>
+        <span class="spacer"></span>
+        <button class="btn btn-quiet" id="btnMinerOpen" type="button">Open web UI ↗</button>
+        <button class="btn btn-primary" id="btnMinerDone" type="button">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Credentials dialog -->
+  <dialog class="modal" id="settingsDialog">
+    <div class="modal-card" id="settingsForm">
+      <div class="modal-head">
+        <div>
+          <p class="micro-label">ACCESS</p>
+          <h2>Credentials</h2>
+        </div>
+        <button class="icon-btn" id="btnSettingsClose" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="modal-sub">Used for discovery and changes on your local network. Stored only for this browser session.</p>
+      <div class="cred-grid">
+        <fieldset class="cred-box ant">
+          <legend><span class="vendor-icon small">A</span> Antminer</legend>
+          <label class="field"><span>Username</span><input id="credAntUser" class="mono" type="text" value="root" autocomplete="off" spellcheck="false"></label>
+          <label class="field"><span>Password</span><input id="credAntPass" class="mono" type="password" value="toor" autocomplete="off"></label>
+          <p class="hint">Tries <code>toor</code>, <code>root</code> and your password.</p>
+        </fieldset>
+        <fieldset class="cred-box wm">
+          <legend><span class="vendor-icon small">W</span> Whatsminer</legend>
+          <label class="field"><span>API account</span><input id="credWmUser" class="mono" type="text" value="admin" autocomplete="off" spellcheck="false"></label>
+          <label class="field"><span>API password</span><input id="credWmPass" class="mono" type="password" value="admin" autocomplete="off"></label>
+          <p class="hint">API v2 uses the admin password; v3 uses account + password.</p>
+        </fieldset>
+        <fieldset class="cred-box av">
+          <legend><span class="vendor-icon small">V</span> AvalonMiner</legend>
+          <label class="field"><span>Web username</span><input id="credAvUser" class="mono" type="text" value="admin" autocomplete="off" spellcheck="false"></label>
+          <label class="field"><span>Web password</span><input id="credAvPass" class="mono" type="password" value="admin" autocomplete="off"></label>
+          <p class="hint">Used for the HTTPS 8443 API. Factory login is <code>admin</code> / <code>admin</code>.</p>
+        </fieldset>
+        <fieldset class="cred-box in">
+          <legend><span class="vendor-icon small">I</span> Innosilicon</legend>
+          <label class="field"><span>Web username</span><input id="credInUser" class="mono" type="text" value="admin" autocomplete="off" spellcheck="false"></label>
+          <label class="field"><span>Web password</span><input id="credInPass" class="mono" type="password" value="admin" autocomplete="off"></label>
+          <p class="hint">Used for the <code>/api/auth</code> REST login.</p>
+        </fieldset>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-quiet" id="btnResetCreds" type="button">Reset defaults</button>
+        <span class="spacer"></span>
+        <button class="btn btn-ghost" id="btnSettingsCancel" type="button">Cancel</button>
+        <button class="btn btn-primary" id="btnSaveCreds" type="button">Save credentials</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Confirm dialog -->
+  <dialog class="modal" id="confirmDialog">
+    <div class="modal-card confirm-card">
+      <div class="confirm-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5"/><circle cx="12" cy="17.2" r=".8" fill="currentColor" stroke="none"/></svg>
+      </div>
+      <h2 id="confirmTitle">Deploy this configuration?</h2>
+      <p class="modal-sub" id="confirmSub">This will restart or switch the pool on the selected miners.</p>
+      <div class="confirm-summary" id="confirmSummary"></div>
+      <div class="confirm-warning">Changing pools can interrupt hashing briefly. Verify the target list before continuing.</div>
+      <div class="modal-actions">
+        <span class="spacer"></span>
+        <button class="btn btn-ghost" id="btnConfirmCancel" type="button">Cancel</button>
+        <button class="btn btn-primary" id="btnConfirmApply" type="button">Deploy now</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Job progress dialog -->
+  <dialog class="modal" id="jobDialog">
+    <div class="modal-card job-card">
+      <div class="modal-head">
+        <div>
+          <p class="micro-label" id="jobEyebrow">DEPLOYMENT</p>
+          <h2 id="jobTitle">Pushing configuration…</h2>
+        </div>
+        <button class="icon-btn" id="btnJobClose" type="button" aria-label="Close" disabled>✕</button>
+      </div>
+      <p class="modal-sub" id="jobSub">Applying pool settings in parallel.</p>
+      <div class="job-progress">
+        <div class="job-progress-meta"><span id="jobPhase">Starting…</span><span id="jobCount">0 / 0</span></div>
+        <div class="progress-track large"><span class="progress-fill" id="jobProgressFill" style="width:0%"></span></div>
+      </div>
+      <div class="job-results" id="jobResults"></div>
+      <div class="modal-actions">
+        <span class="spacer"></span>
+        <button class="btn btn-primary" id="btnJobDone" type="button" disabled>Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

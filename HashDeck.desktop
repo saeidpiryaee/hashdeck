@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=HashDeck
+Comment=Find and configure Antminer, Whatsminer, AvalonMiner and Innosilicon miners
+Exec=sh -c 'cd "$(dirname "$1")" && exec ./start.sh' sh %k
+Path=.
+Terminal=false
+Categories=Network;Utility;
+Icon=utilities-system-monitor
+StartupNotify=true

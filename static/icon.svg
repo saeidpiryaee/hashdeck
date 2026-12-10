@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="HashDeck">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a2433"/>
+      <stop offset="1" stop-color="#0a0f16"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffc65c"/>
+      <stop offset="1" stop-color="#f2a516"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="244" height="244" rx="54" fill="url(#bg)" stroke="#324154" stroke-width="6"/>
+  <rect x="58" y="64" width="34" height="128" rx="10" fill="url(#amber)"/>
+  <rect x="111" y="64" width="34" height="128" rx="10" fill="url(#amber)"/>
+  <rect x="164" y="64" width="34" height="128" rx="10" fill="url(#amber)" opacity="0.55"/>
+  <rect x="58" y="114" width="140" height="26" rx="8" fill="#0d141e"/>
+  <circle cx="204" cy="52" r="10" fill="#63d992"/>
+</svg>
